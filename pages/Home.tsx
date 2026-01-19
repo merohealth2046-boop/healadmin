@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Activity, ShieldCheck, Microscope, Database } from 'lucide-react';
+import { ArrowRight, Activity, ShieldCheck, Microscope, Database, Loader2 } from 'lucide-react';
 import { PostService } from '../lib/postService';
 import { BlogCard } from '../components/BlogCard';
 import { Link } from 'react-router-dom';
@@ -19,22 +19,37 @@ const FeatureItem = ({ icon: Icon, title, desc }: { icon: any, title: string, de
 export const Home: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setPosts(PostService.getAll());
-    setSettings(PostService.getSettings());
+    const loadData = async () => {
+      const s = PostService.getSettings();
+      setSettings(s);
+      const p = await PostService.getAll();
+      setPosts(p);
+      setLoading(false);
+    };
+    loadData();
   }, []);
+
+  if (loading || !settings) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-10 w-10 text-blue-600 animate-spin mx-auto" />
+          <p className="text-slate-500 font-medium">Synchronizing health data...</p>
+        </div>
+      </div>
+    );
+  }
 
   const featuredPost = posts[0];
   const recentPosts = posts.slice(1, 4);
-
-  if (!featuredPost || !settings) return null;
 
   return (
     <div className="space-y-24 pb-24">
       {/* Hero Banner Section */}
       <section className="relative w-full h-[600px] md:h-[700px] flex items-center overflow-hidden">
-        {/* Banner Image with Overlay */}
         <div className="absolute inset-0 z-0">
           <img 
             src={settings.heroBannerUrl} 
@@ -55,11 +70,7 @@ export const Home: React.FC = () => {
             </div>
             
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1]">
-              {settings.heroTitle.split(' ').map((word, i, arr) => (
-                <span key={i}>
-                  {i === arr.length - 1 ? <span className="text-blue-400">{word}</span> : word + ' '}
-                </span>
-              ))}
+              {settings.heroTitle}
             </h1>
             
             <p className="text-lg md:text-xl text-slate-200 leading-relaxed max-w-2xl">
@@ -76,19 +87,6 @@ export const Home: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Floating Decorative Elements */}
-        <div className="absolute bottom-0 right-0 p-12 hidden lg:block">
-           <div className="bg-white/10 backdrop-blur-xl p-6 rounded-[2rem] border border-white/20 shadow-2xl flex items-center space-x-4">
-              <div className="bg-emerald-500 p-3 rounded-2xl">
-                 <Activity className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                 <p className="text-white font-bold text-sm">System Efficiency</p>
-                 <p className="text-blue-200 text-xs">+24% improvement rate</p>
-              </div>
-           </div>
-        </div>
       </section>
 
       {/* Featured Articles Section */}
@@ -103,20 +101,22 @@ export const Home: React.FC = () => {
           </Link>
         </div>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <BlogCard post={featuredPost} horizontal />
+        {featuredPost && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <BlogCard post={featuredPost} horizontal />
+            </div>
+            <div className="space-y-8">
+              {recentPosts.map(post => (
+                <Link key={post.id} to={`/post/${post.id}`} className="group block space-y-2">
+                   <p className="text-xs font-bold text-blue-600 uppercase tracking-widest">{post.category}</p>
+                   <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-tight line-clamp-2">{post.title}</h3>
+                   <p className="text-sm text-slate-500 line-clamp-2">{post.summary}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="space-y-8">
-            {recentPosts.map(post => (
-              <Link key={post.id} to={`/post/${post.id}`} className="group block space-y-2">
-                 <p className="text-xs font-bold text-blue-600 uppercase tracking-widest">{post.category}</p>
-                 <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-tight">{post.title}</h3>
-                 <p className="text-sm text-slate-500 line-clamp-2">{post.summary}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Topics Section */}

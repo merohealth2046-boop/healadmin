@@ -3,20 +3,31 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { PostService } from '../lib/postService';
 import { Sidebar } from '../components/Sidebar';
-import { Clock, Calendar, Share2, Bookmark, ArrowLeft } from 'lucide-react';
+import { Clock, Calendar, Share2, Bookmark, ArrowLeft, Loader2 } from 'lucide-react';
 import { Post } from '../types';
 
 export const PostDetail: React.FC = () => {
   const { id } = useParams();
   const [post, setPost] = useState<Post | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (id) {
-      const p = PostService.getById(id);
-      if (p) setPost(p);
-    }
+    const fetchPost = async () => {
+      if (id) {
+        const p = await PostService.getById(id);
+        if (p) setPost(p);
+      }
+      setLoading(false);
+    };
+    fetchPost();
   }, [id]);
+
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center bg-white">
+      <Loader2 className="h-10 w-10 text-blue-600 animate-spin" />
+    </div>
+  );
 
   if (!post) return (
     <div className="min-h-screen flex items-center justify-center">
@@ -26,7 +37,6 @@ export const PostDetail: React.FC = () => {
 
   return (
     <div className="bg-white min-h-screen">
-      {/* Post Header */}
       <div className="bg-slate-50 border-b border-slate-100 py-12 md:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link to="/blog" className="inline-flex items-center text-blue-600 font-bold mb-8 group">
@@ -90,17 +100,6 @@ export const PostDetail: React.FC = () => {
                 <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
                   <Bookmark className="h-5 w-5" />
                 </button>
-              </div>
-            </div>
-
-            <div className="mt-12 p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex flex-col md:flex-row items-center md:items-start text-center md:text-left space-y-4 md:space-y-0 md:space-x-6">
-              <img src={post.author.avatar} alt={post.author.name} className="h-24 w-24 rounded-2xl object-cover shadow-sm" />
-              <div className="space-y-2">
-                <h4 className="text-xl font-bold text-slate-900">About {post.author.name}</h4>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {post.author.name} is a senior healthcare strategist with over 15 years of experience in hospital operations and digital integration. They frequently write about the intersection of technology and patient care.
-                </p>
-                <Link to="/blog" className="inline-block text-blue-600 text-sm font-bold pt-2 hover:underline">View all articles by {post.author.name}</Link>
               </div>
             </div>
           </article>

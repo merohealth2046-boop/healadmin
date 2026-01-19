@@ -32,6 +32,9 @@ export interface SiteSettings {
   facebookUrl?: string;
   instagramUrl?: string;
   youtubeUrl?: string;
+  // WordPress Integration
+  useWordPress: boolean;
+  wpBaseUrl: string;
 }
 
 export enum Category {

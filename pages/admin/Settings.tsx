@@ -15,7 +15,10 @@ import {
   Facebook, 
   Instagram, 
   Youtube,
-  LayoutDashboard
+  LayoutDashboard,
+  Share2,
+  Database,
+  Link as LinkIcon
 } from 'lucide-react';
 import { PostService, AuthService } from '../../lib/postService';
 import { SiteSettings } from '../../types';
@@ -36,7 +39,7 @@ export const AdminSettings: React.FC = () => {
     e.preventDefault();
     if (settings) {
       PostService.saveSettings(settings);
-      alert('Settings saved successfully!');
+      alert('Settings saved successfully! If using WordPress, ensure CORS is enabled on your WP server.');
       navigate('/admin/dashboard');
     }
   };
@@ -67,6 +70,45 @@ export const AdminSettings: React.FC = () => {
 
       <main className="max-w-4xl mx-auto px-4 mt-12">
         <div className="grid grid-cols-1 gap-8">
+          {/* WordPress Integration */}
+          <section className="bg-white p-8 rounded-[2rem] border border-blue-100 shadow-sm space-y-6 ring-2 ring-blue-50">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900 flex items-center">
+                <Database className="h-5 w-5 mr-2 text-blue-600" />
+                WordPress Content Integration
+              </h2>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  className="sr-only peer"
+                  checked={settings.useWordPress}
+                  onChange={(e) => setSettings({ ...settings, useWordPress: e.target.checked })}
+                />
+                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                <span className="ml-3 text-sm font-bold text-slate-500 uppercase tracking-widest">Enable WP Mode</span>
+              </label>
+            </div>
+            
+            <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100/50 space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center">
+                  <LinkIcon className="h-3 w-3 mr-1" /> WordPress Site URL
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://your-wordpress-site.com"
+                  value={settings.wpBaseUrl}
+                  onChange={(e) => setSettings({ ...settings, wpBaseUrl: e.target.value })}
+                  disabled={!settings.useWordPress}
+                  className="w-full px-4 py-3 bg-white border-none rounded-xl focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                />
+              </div>
+              <p className="text-xs text-blue-700 leading-relaxed italic">
+                Note: When "WP Mode" is enabled, the blog feed will fetch directly from your WordPress REST API. Ensure your WordPress site has public REST API access enabled.
+              </p>
+            </div>
+          </section>
+
           {/* General Site Info */}
           <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
             <h2 className="text-xl font-bold text-slate-900 flex items-center">
@@ -237,6 +279,3 @@ export const AdminSettings: React.FC = () => {
     </div>
   );
 };
-
-// Internal Import helper
-import { Share2 } from 'lucide-react';
